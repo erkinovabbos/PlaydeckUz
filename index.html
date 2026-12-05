@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlaydeckUz — Digital PC Game Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    },
+                    colors: {
+                        brand: {
+                            bg: '#090512',
+                            surface: '#110920',
+                            card: '#160d29',
+                            border: '#2b1b4d',
+                            purple: '#8b5cf6',
+                            purpleBright: '#a855f7'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        :root {
+            color-scheme: dark;
+        }
+        body {
+            background-color: #090512;
+            color: #f5f3ff;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090512;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2b1b4d;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7c3aed;
+        }
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .modal-card {
+            animation: modalAppear 0.16s ease-out forwards;
+        }
+        .btn-primary-gradient {
+            background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+            box-shadow: 0 8px 24px -6px rgba(139, 92, 246, 0.55);
+        }
+        .btn-primary-gradient:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 10px 28px -5px rgba(168, 85, 247, 0.72);
+        }
+    </style>
+</head>
+<body class="bg-[#090512] text-purple-50 min-h-screen antialiased selection:bg-purple-600 selection:text-white">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-40 border-b border-brand-border bg-[#090512]/95 backdrop-blur-xl">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Left Logo Mark (Icon only, no text) -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                <button
+                    type="button"
+                    onclick="navigateSection('store')"
+                    aria-label="Store Home"
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 flex items-center justify-center text-white shadow-lg shadow-purple-950/60 border border-purple-400/30 hover:scale-[1.03] transition-transform"
+                >
+                    <i class="fa-solid fa-gamepad text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Center Search Input -->
+            <div class="flex-1 max-w-xl hidden sm:block">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-purple-400/75 text-xs"></i>
+                    <input
+                        id="desktopSearchInput"
+                        type="text"
+                        oninput="handleSearchQuery(this.value)"
+                        placeholder=""
+                        class="w-full pl-10 pr-4 py-2 rounded-xl bg-brand-card border border-brand-border text-sm text-white placeholder-purple-300/45 focus:outline-none focus:border-purple-500 transition-colors"
+                    />
+                </div>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Language Selector Button (Zero toast notifications) -->
+                <button
+                    id="topLangBtn"
+                    type="button"
+                    onclick="openLanguageModal()"
+                    aria-label="Language"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-brand-border bg-brand-card text-purple-100 hover:border-purple-500/75 transition-all"
+                >
+                    <i class="fa-solid fa-globe text-purple-400"></i>
+                    <span id="topLangCode" class="uppercase">UZ</span>
+                </button>
+
+                <!-- Wallet Button: ONLY visible when signed in -->
+                <button
+                    id="topWalletBtn"
+                    type="button"
+                    onclick="openWalletModal()"
+                    class="hidden items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold border border-purple-500/45 bg-brand-card text-purple-100 hover:border-purple-400 transition-all"
+                >
+                    <i class="fa-solid fa-wallet text-purple-400"></i>
+                    <span id="topWalletBalance">0 UZS</span>
+                    <span class="w-5 h-5 rounded-md bg-purple-600/30 text-purple-200 flex items-center justify-center text-xs font-black">+</span>
+                </button>
+
+                <!-- Cart Button: ONLY visible when signed in -->
+                <button
+                    id="topCartBtn"
+                    type="button"
+                    onclick="openCartModal()"
+                    class="hidden items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold btn-primary-gradient text-white transition-all"
+                >
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span id="topCartLabel" class="hidden md:inline">Savat</span>
+                    <span id="topCartCount" class="px-1.5 py-0.5 rounded-md bg-black/30 text-xs font-black">0</span>
+                </button>
+
+                <!-- Quick Settings Button -->
+                <button
+                    id="topSettingsBtn"
+                    type="button"
+                    onclick="navigateSection('settings')"
+                    aria-label="Settings"
+                    class="w-10 h-10 rounded-xl border border-brand-border bg-brand-card text-purple-200 hover:border-purple-500/75 hover:text-white flex items-center justify-center transition-all"
+                >
+                    <i class="fa-solid fa-gear text-sm"></i>
+                </button>
+
+                <!-- Account / Auth Button & Signed-In Dropdown -->
+                <div class="relative">
+                    <button
+                        id="topAccountBtn"
+                        type="button"
+                        onclick="handleAccountButtonClick()"
+                        class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border border-brand-border bg-brand-card text-white hover:border-purple-500/75 transition-all"
+                    >
+                        <i class="fa-solid fa-user-astronaut text-purple-400"></i>
+                        <span id="topAccountLabel" class="max-w-[125px] sm:max-w-[160px] truncate">Kirish</span>
+                        <i id="topAccountChevron" class="fa-solid fa-chevron-down text-[10px] text-purple-300/80 hidden"></i>
+                    </button>
+
+                    <!-- Signed-in Account Dropdown Menu (Excludes My Wallet & Open My Profile) -->
+                    <div
+                        id="accountDropdown"
+                        role="menu"
+                        class="hidden fixed sm:absolute right-4 sm:right-0 top-16 sm:top-full sm:mt-2 z-[70] w-64 rounded-2xl border border-brand-border bg-brand-card shadow-2xl shadow-black/85 p-2 space-y-1 modal-card"
+                    >
+                        <div class="px-3 py-2.5 rounded-xl bg-brand-surface border border-brand-border/90">
+                            <div id="dropdownInfoTitle" class="text-[10px] font-extrabold uppercase tracking-wider text-purple-400">
+                                Akkaunt haqida:
+                            </div>
+                            <div id="dropdownAccountSummary" class="text-xs font-extrabold text-white truncate mt-0.5">
+                                ProPlayer_UZ • user@gmail.com
+                            </div>
+                        </div>
+
+                        <button
+                            type="button"
+                            role="menuitem"
+                            onclick="handleMenuStoreSettings()"
+                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-purple-100 hover:bg-purple-600/20 hover:text-white transition-colors text-left"
+                        >
+                            <i class="fa-solid fa-sliders w-4 text-center text-purple-400"></i>
+                            <span id="menuStoreSettingsText">Do'kon sozlamalari</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            role="menuitem"
+                            onclick="handleMenuSwitchAccount()"
+                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-purple-100 hover:bg-purple-600/20 hover:text-white transition-colors text-left"
+                        >
+                            <i class="fa-solid fa-right-left w-4 text-center text-purple-400"></i>
+                            <span id="menuSwitchAccountText">Boshqa akkauntga kirish</span>
+                        </button>
+
+                        <div class="my-1 border-t border-brand-border/80"></div>
+
+                        <button
+                            type="button"
+                            role="menuitem"
+                            onclick="handleMenuSignOut()"
+                            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-300 hover:bg-rose-500/15 hover:text-rose-200 transition-colors text-left"
+                        >
+                            <i class="fa-solid fa-arrow-right-from-bracket w-4 text-center text-rose-400"></i>
+                            <span id="menuSignOutText">Akkauntdan chiqish</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Search Bar -->
+        <div class="sm:hidden px-4 pb-3">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-purple-400/75 text-xs"></i>
+                <input
+                    id="mobileSearchInput"
+                    type="text"
+                    oninput="handleSearchQuery(this.value)"
+                    placeholder=""
+                    class="w-full pl-10 pr-4 py-2 rounded-xl bg-brand-card border border-brand-border text-sm text-white placeholder-purple-300/45 focus:outline-none focus:border-purple-500"
+                />
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Sidebar -->
+        <aside class="lg:col-span-3 space-y-5">
+            <!-- Platform Sections -->
+            <div class="rounded-2xl bg-brand-card border border-brand-border p-3 space-y-1">
+                <div id="sidebarPlatformHeading" class="px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-purple-400/80">
+                    Platforma
+                </div>
+
+                <button
+                    id="navBtnStore"
+                    type="button"
+                    onclick="navigateSection('store')"
+                    class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold transition-all"
+                >
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-store text-xs"></i>
+                        <span id="navTextStore">Do'kon</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+                </button>
+
+                <button
+                    id="navBtnLibrary"
+                    type="button"
+                    onclick="navigateSection('library')"
+                    class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold transition-all"
+                >
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-layer-group text-xs"></i>
+                        <span id="navTextLibrary">Kutubxona</span>
+                    </span>
+                    <span id="sidebarLibraryBadge" class="px-2 py-0.5 rounded-md bg-brand-surface border border-brand-border text-xs font-extrabold">0</span>
+                </button>
+
+                <button
+                    id="navBtnTopupHub"
+                    type="button"
+                    onclick="navigateSection('topup_hub')"
+                    class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold transition-all"
+                >
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-bolt text-xs text-amber-400"></i>
+                        <span id="navTextTopupHub">Steam & PUBG UC 24/7</span>
+                    </span>
+                    <span class="px-1.5 py-0.5 rounded bg-purple-600/25 border border-purple-400/30 text-[10px] font-black text-purple-200">24/7</span>
+                </button>
+
+                <button
+                    id="navBtnWishlist"
+                    type="button"
+                    onclick="navigateSection('wishlist')"
+                    class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold transition-all"
+                >
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-heart text-xs"></i>
+                        <span id="navTextWishlist">Saralanganlar</span>
+                    </span>
+                    <span id="sidebarWishlistBadge" class="px-2 py-0.5 rounded-md bg-brand-surface border border-brand-border text-xs font-extrabold">0</span>
+                </button>
+
+                <button
+                    id="navBtnSettings"
+                    type="button"
+                    onclick="navigateSection('settings')"
+                    class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold transition-all"
+                >
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-sliders text-xs"></i>
+                        <span id="navTextSettings">Sozlamalar</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right text-xs opacity-60"></i>
+                </button>
+            </div>
+
+            <!-- Filters Panel -->
+            <div class="rounded-2xl bg-brand-card border border-brand-border p-4 space-y-5">
+                <div class="flex items-center justify-between">
+                    <span id="filtersPanelTitle" class="text-xs font-extrabold uppercase tracking-wider text-purple-300 flex items-center gap-2">
+                        <i class="fa-solid fa-filter text-purple-400"></i>
+                        <span>Filtrlar</span>
+                    </span>
+                    <button
+                        id="resetAllFiltersBtn"
+                        type="button"
+                        onclick="resetAllFilters()"
+                        class="text-xs font-bold text-purple-400 hover:text-purple-200 transition-colors"
+                    >
+                        Tozalash
+                    </button>
+                </div>
+
+                <!-- Genre Filters -->
+                <div class="space-y-1.5">
+                    <div id="genreGroupLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-purple-400/75">
+                        Janrlar
+                    </div>
+                    <div id="genreButtonsList" class="space-y-1"></div>
+                </div>
+
+                <!-- Max Price Filter -->
+                <div class="pt-3 border-t border-brand-border/80 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span id="maxPriceLabel" class="text-purple-200">Maksimal narx</span>
+                        <span id="maxPriceDisplay" class="text-purple-300 font-extrabold">500 000 UZS</span>
+                    </div>
+                    <input
+                        id="maxPriceSlider"
+                        type="range"
+                        min="0"
+                        max="500000"
+                        step="10000"
+                        value="500000"
+                        oninput="handleMaxPriceChange(this.value)"
+                        class="w-full accent-purple-500 cursor-pointer"
+                    />
+                </div>
+
+                <!-- Discounts Only Filter -->
+                <div class="pt-3 border-t border-brand-border/80">
+                    <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
+                        <span id="discountFilterLabel" class="text-xs font-bold text-purple-100">Faqat chegirmalar</span>
+                        <input
+                            id="discountOnlyInput"
+                            type="checkbox"
+                            onchange="handleDiscountToggle(this.checked)"
+                            class="w-4 h-4 rounded accent-purple-600 cursor-pointer"
+                        />
+                    </label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Main Content -->
+        <main class="lg:col-span-9 space-y-6">
+            <!-- Store Section -->
+            <section id="sectionStore" class="space-y-6">
+                <!-- Hero Banner -->
+                <div id="heroBannerBox" class="rounded-3xl overflow-hidden border border-brand-border bg-brand-card"></div>
+
+                <!-- Uzcard / Humo 0% Commission Strip -->
+                <div class="rounded-2xl bg-brand-card border border-purple-500/35 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shrink-0">
+                            <i class="fa-solid fa-credit-card"></i>
+                        </div>
+                        <div>
+                            <div id="promoStripTitle" class="text-xs sm:text-sm font-extrabold text-white">
+                                Uzcard va Humo — 0% komissiya!
+                            </div>
+                            <div id="promoStripDesc" class="text-xs text-purple-300/75">
+                                Hisobni so'mda to'ldiring va litsenziyali PC o'yinlarni xarid qiling.
+                            </div>
+                        </div>
+                    </div>
+                    <button
+                        id="promoActionBtn"
+                        type="button"
+                        onclick="handlePromoStripClick()"
+                        class="px-4 py-2 rounded-xl text-xs font-extrabold btn-primary-gradient text-white shrink-0 transition-all"
+                    >
+                        Hisobni to'ldirish
+                    </button>
+                </div>
+
+                <!-- Catalog Header + Sort -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h1 id="catalogTitle" class="text-xl sm:text-2xl font-black text-white">O'yinlar katalogi</h1>
+                        <p id="catalogResultsCount" class="text-xs text-purple-300/75 mt-0.5">Topilgan o'yinlar: 8</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label id="sortByLabel" for="catalogSortSelect" class="text-xs font-bold text-purple-300/80">Saralash:</label>
+                        <select
+                            id="catalogSortSelect"
+                            onchange="handleSortSelection(this.value)"
+                            class="px-3 py-2 rounded-xl bg-brand-card border border-brand-border text-xs font-bold text-white focus:outline-none focus:border-purple-500"
+                        >
+                            <option id="sortOptPopular" value="popular">Mashhurlari</option>
+                            <option id="sortOptPriceAsc" value="price_asc">Arzonroq</option>
+                            <option id="sortOptPriceDesc" value="price_desc">Qimmatroq</option>
+                            <option id="sortOptRating" value="rating">Reyting</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Games Grid -->
+                <div id="storeGamesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+            </section>
+
+            <!-- Secondary Sections (Library, Steam & PUBG UC 24/7, Wishlist, Settings) -->
+            <section id="sectionSecondary" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 id="secondaryHeading" class="text-xl sm:text-2xl font-black text-white"></h2>
+                        <p id="secondarySubheading" class="text-xs text-purple-300/75 mt-0.5"></p>
+                    </div>
+                    <button
+                        type="button"
+                        onclick="navigateSection('store')"
+                        class="px-4 py-2 rounded-xl text-xs font-extrabold border border-brand-border bg-brand-card text-purple-200 hover:border-purple-500 transition-all"
+                    >
+                        <span id="backToStoreLabel">Do'konga qaytish</span>
+                    </button>
+                </div>
+                <div id="secondaryContentBox"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Game Details Modal with Side-by-Side System Requirements (Minimum vs Recommended) -->
+    <div
+        id="gameDetailsModal"
+        class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+        onclick="if (event.target === this) closeGameDetailsModal()"
+    >
+        <div class="w-full max-w-4xl rounded-3xl bg-brand-card border border-brand-border shadow-2xl overflow-hidden my-auto modal-card">
+            <!-- Cover Header -->
+            <div class="relative h-52 sm:h-64 w-full overflow-hidden bg-brand-surface">
+                <img
+                    id="detailModalCover"
+                    src=""
+                    alt=""
+                    onerror="this.src='https://placehold.co/960x420/160d29/a855f7?text=PlaydeckUz'"
+                    class="w-full h-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#160d29] via-[#160d29]/45 to-transparent"></div>
+                <button
+                    type="button"
+                    onclick="closeGameDetailsModal()"
+                    aria-label="Close"
+                    class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-black/65 hover:bg-black/90 border border-white/15 text-white flex items-center justify-center transition-colors"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span id="detailModalGenre" class="px-2.5 py-0.5 rounded-lg bg-purple-600/30 border border-purple-400/40 text-purple-200 text-xs font-extrabold"></span>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/35 text-amber-200 text-xs font-extrabold flex items-center gap-1">
+                                <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                                <span id="detailModalRating">4.9</span>
+                            </span>
+                        </div>
+                        <h3 id="detailModalTitle" class="text-xl sm:text-2xl font-black text-white"></h3>
+                    </div>
+                    <div id="detailModalPriceBlock" class="text-right"></div>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 sm:p-6 space-y-6 max-h-[72vh] overflow-y-auto">
+                <p id="detailModalDescription" class="text-sm text-purple-100/90 leading-relaxed"></p>
+
+                <!-- Tags Row -->
+                <div id="detailModalTags" class="flex flex-wrap gap-2"></div>
+
+                <!-- Action Buttons (Cart button hidden when isGuest === true) -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <button
+                        id="detailModalCartBtn"
+                        type="button"
+                        class="hidden px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold btn-primary-gradient text-white flex items-center gap-2 transition-all"
+                    >
+                        <i class="fa-solid fa-cart-plus"></i>
+                        <span id="detailModalCartText">Savatga</span>
+                    </button>
+
+                    <button
+                        id="detailModalWishlistBtn"
+                        type="button"
+                        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-brand-border bg-brand-surface text-purple-100 hover:border-purple-500 flex items-center gap-2 transition-all"
+                    >
+                        <i id="detailModalWishlistIcon" class="fa-regular fa-heart"></i>
+                        <span id="detailModalWishlistText">Saralangan</span>
+                    </button>
+                </div>
+
+                <!-- Two-Column System Requirements (Minimum vs Recommended) -->
+                <div class="pt-4 border-t border-brand-border space-y-4">
+                    <h4 id="detailSysReqTitle" class="text-base sm:text-lg font-black text-white">
+                        Tizim talablari
+                    </h4>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-2xl bg-brand-surface border border-brand-border p-4">
+                        <!-- Left Column: Minimum -->
+                        <div class="space-y-2.5 md:pr-4 md:border-r md:border-brand-border/80">
+                            <div id="detailMinHeading" class="text-xs font-black uppercase tracking-wider text-purple-400">
+                                MINIMAL:
+                            </div>
+                            <dl id="detailMinSpecs" class="space-y-2 text-xs leading-relaxed"></dl>
+                        </div>
+
+                        <!-- Right Column: Recommended -->
+                        <div class="space-y-2.5 md:pl-1">
+                            <div id="detailRecHeading" class="text-xs font-black uppercase tracking-wider text-purple-300">
+                                TAVSIYA ETILGAN:
+                            </div>
+                            <dl id="detailRecSpecs" class="space-y-2 text-xs leading-relaxed"></dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal (Sign In & Register — No Demo / Demo Admin buttons) -->
+    <div
+        id="authModal"
+        class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        onclick="if (event.target === this) closeAuthModal()"
+    >
+        <div class="w-full max-w-md rounded-3xl bg-brand-card border border-brand-border shadow-2xl p-6 space-y-5 modal-card">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-purple-600/25 border border-purple-500/40 flex items-center justify-center text-purple-300">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <h3 id="authModalHeading" class="text-lg font-black text-white">PlaydeckUz akkaunti</h3>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeAuthModal()"
+                    class="w-8 h-8 rounded-xl bg-brand-surface hover:bg-purple-900/40 text-purple-200 flex items-center justify-center"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Tabs: Sign In / Register -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-brand-surface border border-brand-border">
+                <button
+                    id="authTabSignIn"
+                    type="button"
+                    onclick="setAuthMode('signin')"
+                    class="py-2 rounded-xl text-xs font-extrabold transition-all"
+                >
+                    Kirish
+                </button>
+                <button
+                    id="authTabRegister"
+                    type="button"
+                    onclick="setAuthMode('register')"
+                    class="py-2 rounded-xl text-xs font-extrabold transition-all"
+                >
+                    Ro'yxatdan o'tish
+                </button>
+            </div>
+
+            <form onsubmit="submitAuthForm(event)" class="space-y-4">
+                <!-- Sign In Fields -->
+                <div id="signInFields" class="space-y-3.5">
+                    <div>
+                        <label id="signInIdLabel" for="signInIdentifierInput" class="block text-xs font-bold text-purple-200 mb-1.5">
+                            Nik yoki Gmail
+                        </label>
+                        <input
+                            id="signInIdentifierInput"
+                            type="text"
+                            placeholder="ProPlayer_UZ yoki user@gmail.com"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-brand-surface border border-brand-border text-sm text-white placeholder-purple-300/40 focus:outline-none focus:border-purple-500"
+                        />
+                    </div>
+                    <div>
+                        <label id="signInPassLabel" for="signInPasswordInput" class="block text-xs font-bold text-purple-200 mb-1.5">
+                            Parol
+                        </label>
+                        <input
+                            id="signInPasswordInput"
+                            type="password"
+                            placeholder="••••••••"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-brand-surface border border-brand-border text-sm text-white placeholder-purple-300/40 focus:outline-none focus:border-purple-500"
+                        />
+                    </div>
+                </div>
+
+                <!-- Register Fields: Player Nickname, Gmail, Password (>= 6 chars) -->
+                <div id="registerFields" class="hidden space-y-3.5">
+                    <div>
+                        <label id="regNickLabel" for="regNicknameInput" class="block text-xs font-bold text-purple-200 mb-1.5">
+                            O'yinchi niki
+                        </label>
+                        <input
+                            id="regNicknameInput"
+                            type="text"
+                            placeholder="ProPlayer_UZ"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-brand-surface border border-brand-border text-sm text-white placeholder-purple-300/40 focus:outline-none focus:border-purple-500"
+                        />
+                    </div>
+                    <div>
+                        <label id="regGmailLabel" for="regGmailInput" class="block text-xs font-bold text-purple-200 mb-1.5">
+                            Gmail
+                        </label>
+                        <input
+                            id="regGmailInput"
+                            type="email"
+                            placeholder="user@gmail.com"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-brand-surface border border-brand-border text-sm text-white placeholder-purple-300/40 focus:outline-none focus:border-purple-500"
+                        />
+                    </div>
+                    <div>
+                        <label id="regPassLabel" for="regPasswordInput" class="block text-xs font-bold text-purple-200 mb-1.5">
+                            Parol (kamida 6 belgi)
+                        </label>
+                        <input
+                            id="regPasswordInput"
+                            type="password"
+                            minlength="6"
+                            placeholder="••••••••"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-brand-surface border border-brand-border text-sm text-white placeholder-purple-300/40 focus:outline-none focus:border-purple-500"
+                        />
+                    </div>
+                </div>
+
+                <p id="authFeedbackError" class="hidden text-xs font-bold text-rose-400"></p>
+
+                <button
+                    type="submit"
+                    class="w-full py-3 rounded-xl text-sm font-extrabold btn-primary-gradient text-white flex items-center justify-center gap-2 transition-all"
+                >
+                    <i class="fa-solid fa-check"></i>
+                    <span id="authSubmitBtnText">Kirish</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Language Modal (Instant switch without any toast popup) -->
+    <div
+        id="languageModal"
+        class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        onclick="if (event.target === this) closeLanguageModal()"
+    >
+        <div class="w-full max-w-sm rounded-3xl bg-brand-card border border-brand-border shadow-2xl p-6 space-y-4 modal-card">
+            <div class="flex items-center justify-between">
+                <h3 id="langModalHeading" class="text-base font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-globe text-purple-400"></i>
+                    <span>Tilni tanlang</span>
+                </h3>
+                <button
+                    type="button"
+                    onclick="closeLanguageModal()"
+                    class="w-8 h-8 rounded-xl bg-brand-surface hover:bg-purple-900/40 text-purple-200 flex items-center justify-center"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <button
+                    id="langBtnUz"
+                    type="button"
+                    onclick="applyLanguage('uz')"
+                    class="w-full flex items-center justify-between px-4 py-3 rounded-2xl border text-sm font-bold transition-all"
+                >
+                    <span>O'zbekcha</span>
+                    <span class="text-xs uppercase opacity-75">UZ</span>
+                </button>
+                <button
+                    id="langBtnRu"
+                    type="button"
+                    onclick="applyLanguage('ru')"
+                    class="w-full flex items-center justify-between px-4 py-3 rounded-2xl border text-sm font-bold transition-all"
+                >
+                    <span>Русский</span>
+                    <span class="text-xs uppercase opacity-75">RU</span>
+                </button>
+                <button
+                    id="langBtnEn"
+                    type="button"
+                    onclick="applyLanguage('en')"
+                    class="w-full flex items-center justify-between px-4 py-3 rounded-2xl border text-sm font-bold transition-all"
+                >
+                    <span>English</span>
+                    <span class="text-xs uppercase opacity-75">EN</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div
+        id="cartModal"
+        class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        onclick="if (event.target === this) closeCartModal()"
+    >
+        <div class="w-full max-w-lg rounded-3xl bg-brand-card border border-brand-border shadow-2xl p-6 space-y-5 modal-card">
+            <div class="flex items-center justify-between">
+                <h3 id="cartModalHeading" class="text-lg font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-cart-shopping text-purple-400"></i>
+                    <span>Savat</span>
+                </h3>
+                <button
+                    type="button"
+                    onclick="closeCartModal()"
+                    class="w-8 h-8 rounded-xl bg-brand-surface hover:bg-purple-900/40 text-purple-200 flex items-center justify-center"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="cartItemsList" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+            <p id="cartStatusMessage" class="hidden text-xs font-bold text-rose-400"></p>
+
+            <div class="pt-4 border-t border-brand-border flex items-center justify-between">
+                <span id="cartTotalLabel" class="text-xs font-extrabold uppercase tracking-wider text-purple-300">Jami:</span>
+                <span id="cartTotalAmount" class="text-base font-black text-white">0 UZS</span>
+            </div>
+
+            <button
+                id="cartCheckoutBtn"
+                type="button"
+                onclick="processCartCheckout()"
+                class="w-full py-3 rounded-xl text-sm font-extrabold btn-primary-gradient text-white transition-all"
+            >
+                Sotib olish
+            </button>
+        </div>
+    </div>
+
+    <!-- Wallet Top-Up Modal (Uzcard & Humo 0% commission) -->
+    <div
+        id="walletModal"
+        class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        onclick="if (event.target === this) closeWalletModal()"
+    >
+        <div class="w-full max-w-md rounded-3xl bg-brand-card border border-brand-border shadow-2xl p-6 space-y-5 modal-card">
+            <div class="flex items-center justify-between">
+                <h3 id="walletModalHeading" class="text-lg font-black text-white flex items-center gap-2">
+                    <i class="fa-solid fa-wallet text-purple-400"></i>
+                    <span>Hamyonni to'ldirish</span>
+                </h3>
+                <button
+                    type="button"
+                    onclick="closeWalletModal()"
+                    class="w-8 h-8 rounded-xl bg-brand-surface hover:bg-purple-900/40 text-purple-200 flex items-center justify-center"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="walletMethodBadge" class="px-3.5 py-2.5 rounded-xl bg-brand-surface border border-purple-500/35 text-xs font-bold text-purple-200">
+                Uzcard & Humo — 0% komissiya
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectPresetTopup(50000)" class="py-2.5 rounded-xl bg-brand-surface border border-brand-border hover:border-purple-500 text-xs font-extrabold text-white">
+                    +50 000
+                </button>
+                <button type="button" onclick="selectPresetTopup(150000)" class="py-2.5 rounded-xl bg-brand-surface border border-brand-border hover:border-purple-500 text-xs font-extrabold text-white">
+                    +150 000
+                </button>
+                <button type="button" onclick="selectPresetTopup(300000)" class="py-2.5 rounded-xl bg-brand-surface border border-brand-border hover:border-purple-500 text-xs font-extrabold text-white">
+                    +300 000
+                </button>
+            </div>
+
+            <div>
+                <label id="walletAmountLabel" for="walletAmountInput" class="block text-xs font-bold text-purple-200 mb-1.5">
+                    Summa (UZS)
+                </label>
+                <input
+                    id="walletAmountInput"
+                    type="number"
+                    min="5000"
+                    step="5000"
+                    value="100000"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-brand-surface border border-brand-border text-sm font-bold text-white focus:outline-none focus:border-purple-500"
+                />
+            </div>
+
+            <p id="walletStatusMessage" class="hidden text-xs font-bold text-rose-400"></p>
+
+            <button
+                id="walletConfirmBtn"
+                type="button"
+                onclick="confirmWalletTopup()"
+                class="w-full py-3 rounded-xl text-sm font-extrabold btn-primary-gradient text-white transition-all"
+            >
+                Hisobni to'ldirish
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'playdeckuz_state_v2';
+
+        const GENRE_LIST = ['All', 'Action', 'RPG', 'Shooter', 'Racing', 'Open World', 'Strategy', 'Sports'];
+
+        // 8 Games with tailored two-column system requirements (Minimum vs Recommended)
+        const GAMES = [
+            {
+                id: 'cp2077-phantom-liberty',
+                title: {
+                    uz: 'Cyberpunk 2077: Phantom Liberty',
+                    ru: 'Cyberpunk 2077: Phantom Liberty',
+                    en: 'Cyberpunk 2077: Phantom Liberty'
+                },
+                genre: 'RPG',
+                tags: ['Cyberpunk', 'RPG', 'Open World'],
+                priceUzs: 238000,
+                oldPriceUzs: 340000,
+                discount: 30,
+                rating: 4.9,
+                featured: true,
+                image: 'https://placehold.co/960x440/170c2e/c084fc?text=Cyberpunk+2077%3A+Phantom+Liberty',
+                description: {
+                    uz: "Dogtown hududida kechuvchi josuslik trilleri: yangi qobiliyatlar, qurollar, transport va kengaytirilgan syujet.",
+                    ru: 'Шпионский триллер в Пёсьем городе: новые способности, вооружение, транспорт и расширенная сюжетная линия.',
+                    en: 'High-stakes spy-thriller expansion set in Dogtown with new powers, vehicles, weapons, and storyline.'
+                },
+                minReq: {
+                    os: 'Windows 10 (64-bit)',
+                    cpu: 'Core i7-6700 or Ryzen 5 1600',
+                    ram: '12 GB RAM',
+                    gpu: 'GeForce GTX 1060 6GB / Radeon RX 580 8GB',
+                    dx: 'Version 12',
+                    storage: '70 GB SSD',
+                    extra: '1080p Low, 30 FPS'
+                },
+                recReq: {
+                    os: 'Windows 10 / 11 (64-bit)',
+                    cpu: 'Core i7-12700 or Ryzen 7 7800X3D',
+                    ram: '16 GB RAM',
+                    gpu: 'GeForce RTX 2060 Super / Radeon RX 5700 XT',
+                    dx: 'Version 12',
+                    storage: '70 GB NVMe SSD',
+                    extra: '1080p High, 60 FPS'
+                }
+            },
+            {
+                id: 'elden-ring-sote',
+                title: {
+                    uz: 'ELDEN RING: Shadow of the Erdtree',
+                    ru: 'ELDEN RING: Shadow of the Erdtree',
+                    en: 'ELDEN RING: Shadow of the Erdtree'
+                },
+                genre: 'Action',
+                tags: ['Dark Fantasy', 'Bosses', 'Adventure'],
+                priceUzs: 416500,
+                oldPriceUzs: 490000,
+                discount: 15,
+                rating: 4.95,
+                featured: false,
+                image: 'https://placehold.co/960x440/130a24/a855f7?text=ELDEN+RING%3A+Shadow+of+the+Erdtree',
+                description: {
+                    uz: "Qorong'u fentezi olamidagi keng ko'lamli aksiya-RPG: yangi hududlar, qurollar va kuchli bosslar.",
+                    ru: 'Масштабный экшен-RPG в мире тёмного фэнтези с новыми локациями, оружием и сложными боссами.',
+                    en: 'Expansive dark fantasy action RPG with new dungeons, weapons, and challenging bosses.'
+                },
+                minReq: {
+                    os: 'Windows 10 (64-bit)',
+                    cpu: 'Intel Core i5-8400 or AMD Ryzen 3 3300X',
+                    ram: '12 GB RAM',
+                    gpu: 'NVIDIA GeForce GTX 1060 3GB / AMD Radeon RX 580 4GB',
+                    dx: 'Version 12',
+                    storage: '60 GB',
+                    extra: '1080p Low preset'
+                },
+                recReq: {
+                    os: 'Windows 10 / 11 (64-bit)',
+                    cpu: 'Intel Core i7-8700K or AMD Ryzen 5 3600X',
+                    ram: '16 GB RAM',
+                    gpu: 'NVIDIA GeForce GTX 1070 8GB / AMD Radeon RX Vega 56 8GB',
+                    dx: 'Version 12',
+                    storage: '60 GB SSD',
+                    extra: '1080p High, 60 FPS'
+                }
+            },
+            {
+                id: 'witcher-3-complete',
+                title: {
+                    uz: 'The Witcher 3: Wild Hunt Complete',
+                    ru: 'The Witcher 3: Wild Hunt Complete',
+                    en: 'The Witcher 3: Wild Hunt Complete'
+                },
+                genre: 'Open World',
+                tags: ['Open World', 'Story', 'Fantasy'],
+                priceUzs: 110000,
+                oldPriceUzs: 220000,
+                discount: 50,
+                rating: 4.92,
+                featured: false,
+                image: 'https://placehold.co/960x440/190e33/ddd6fe?text=The+Witcher+3%3A+Wild+Hunt+Complete',
+                description: {
+                    uz: "Rivialik Geraltning to'liq sarguzashtlar to'plami: ikkala yirik kengaytma va yangilangan grafika.",
+                    ru: 'Полное издание приключений Геральта из Ривии с обоими крупными дополнениями и обновлённой графикой.',
+                    en: 'Complete edition of Geralt of Rivia’s journey with both expansions and next-gen visual upgrades.'
+                },
+                minReq: {
+                    os: 'Windows 10 / 11 (64-bit)',
+                    cpu: 'Intel Core i5-2500K or AMD Phenom II X4 940',
+                    ram: '6 GB RAM',
+                    gpu: 'NVIDIA GeForce GTX 660 or AMD Radeon HD 7870',
+                    dx: 'Version 11',
+                    storage: '50 GB',
+                    extra: '1080p Low/Medium'
+                },
+                recReq: {
+                    os: 'Windows 10 / 11 (64-bit)',
+                    cpu: 'Intel Core i5-7400 or AMD Ryzen 5 1600',
+                    ram: '8 GB RAM',
+                    gpu: 'NVIDIA GeForce GTX 1070 or Radeon RX 480',
+                    dx: 'Version 12',
+                    storage: '50 GB SSD',
+                    extra: '1080p Ultra, 60 FPS'
+                }
+            },
+            {
+                id: 'forza-horizon-5-deluxe',
+                title: {
+                    uz: 'Forza Horizon 5: Deluxe Edition',
+                    ru: 'Forza Horizon 5: Deluxe Edition',
+                    en: 'Forza Horizon 5: Deluxe Edition'
+                },
+                genre: 'Racing',
+                tags: ['Racing', 'Open World', 'Supercars'],
+                priceUzs: 273000,
+                oldPriceUzs: 420000,
+                discount: 35,
+                rating: 4.85,
+                featured: false,
+                image: 'https://placehold.co/960x440/140c29/c4b5fd?text=Forza+Horizon+5%3A+Deluxe+Edition',
+                description: {
+                    uz: "Meksikaning rang-barang ochiq dunyosida yuqori tezlikdagi poygalar va Car Pass to'plami.",
+                    ru: 'Высокоскоростные заезды в живописном открытом мире Мексики вместе с пропуском машин Car Pass.',
+                    en: 'High-speed festival racing across vibrant open-world Mexico locations with Car Pass included.'
+                },
+                minReq: {
+                    os: 'Windows 10 version 18362.0 or higher',
+                    cpu: 'Intel i5-4460 or AMD Ryzen 3 1200',
+                    ram: '8 GB RAM',
+                    gpu: 'NV GTX 750 Ti or AMD R7 260X',
+                    dx: 'Version 12',
+                    storage: '110 GB',
+                    extra: '1080p Low, 30 FPS'
+                },
+                recReq: {
+                    os: 'Windows 10 / 11 (64-bit)',
+                    cpu: 'Intel i5-8400 or AMD Ryzen 5 1500X',
+                    ram: '16 GB RAM',
+                    gpu: 'NV GTX 1070 or AMD RX 590',
+                    dx: 'Version 12',
+                    storage: '110 GB SSD',
+                    extra: '1080p High, 60 FPS'
+                }
+            },
+            {
+                id: 'gta-v-premium',
+                title: {
+                    uz: 'Grand Theft Auto V: Premium Edition',
+                    ru: 'Grand Theft Auto V: Premium Edition',
+                    en: 'Grand Theft Auto V: Premium Edition'
+                },
+                genre: 'Action',
+                tags: ['Open World', 'Action', 'Multiplayer'],
+                priceUzs: 195000,
+                oldPriceUzs: 260000,
+                discount: 25,
+                rating: 4.8,
+                featured: false,
+                image: 'https://placehold.co/960x440/1b1038/e9d5ff?text=Grand+Theft+Auto+V%3A+Premium+Edition',
+                description: {
+                    uz: "To'liq syujet rejimi, GTA Online kirishi va Criminal Enterprise Starter Pack to'plami.",
+                    ru: 'Полная сюжетная кампания, доступ к GTA Online и стартовый набор Criminal Enterprise.',
+                    en: 'Complete story mode, GTA Online access, and the Criminal Enterprise Starter Pack.'
+                },
+                minReq: {
+                    os: 'Windows 10 64-bit',
+                    cpu: 'Intel Core 2 Quad Q6600 / AMD Phenom 9850',
+                    ram: '4 GB RAM',
+                    gpu: 'NVIDIA 9800 GT 1GB / AMD HD 4870 1GB',
+                    dx: 'Version 10',
+                    storage: '110 GB',
+                    extra: '1080p Standard'
+                },
+                recReq: {
+                    os: 'Windows 10 / 11 64-bit',
+                    cpu: 'Intel Core i5-3470 / AMD X8 FX-8350',
+                    ram: '8 GB RAM',
+                    gpu: 'NVIDIA GTX 660 2GB / AMD HD 7870 2GB',
+                    dx: 'Version 10.1',
+                    storage: '110 GB SSD',
+                    extra: '1080p Very High, 60 FPS'
+                }
+            },
+            {
+                id: 'dota-2-starter-pack',
+                title: {
+                    uz: 'Dota 2 Starter Pack',
+                    ru: 'Dota 2 Starter Pack',
+                    en: 'Dota 2 Starter Pack'
+                },
+                genre: 'Strategy',
+                tags: ['Strategy', 'MOBA', 'Team'],
+                priceUzs: 0,
+                oldPriceUzs: 0,
+                discount: 0,
+                rating: 4.75,
+                featured: false,
+                image: 'https://placehold.co/960x440/140a26/c084fc?text=Dota+2+Starter+Pack',
+                description: {
+                    uz: "Yuzdan ortiq qahramon va doimiy kibersport yangilanishlariga ega klassik jamoaviy MOBA strategiya.",
+                    ru: 'Культовая командная MOBA-стратегия с более чем сотней героев и регулярными обновлениями.',
+                    en: 'Iconic team-based strategy MOBA featuring over a hundred heroes and ongoing updates.'
+                },
+                minReq: {
+                    os: 'Windows 7 or newer',
+                    cpu: 'Dual core from Intel or AMD at 2.8 GHz',
+                    ram: '4 GB RAM',
+                    gpu: 'nVidia GeForce 8600/9600GT, ATI/AMD Radeon HD2600/3600',
+                    dx: 'Version 11',
+                    storage: '60 GB',
+                    extra: 'Broadband Internet connection'
+                },
+                recReq: {
+                    os: 'Windows 10 / 11',
+                    cpu: 'Intel Core i5 or AMD Ryzen 5',
+                    ram: '16 GB RAM',
+                    gpu: 'NVIDIA GeForce GTX 1060 / AMD RX 580',
+                    dx: 'Version 11',
+                    storage: '60 GB SSD',
+                    extra: '1080p High, 120+ FPS'
+                }
+            },
+            {
+                id: 'ea-sports-fc-25',
+                title: {
+                    uz: 'EA SPORTS FC 25',
+                    ru: 'EA SPORTS FC 25',
+                    en: 'EA SPORTS FC 25'
+                },
+                genre: 'Sports',
+                tags: ['Sports', 'Football', 'Multiplayer'],
+                priceUzs: 360000,
+                oldPriceUzs: 450000,
+                discount: 20,
+                rating: 4.6,
+                featured: false,
+                image: 'https://placehold.co/960x440/180e30/a855f7?text=EA+SPORTS+FC+25',
+                description: {
+                    uz: "Yangi jamoaviy taktikalar va yangilangan klub hamda turnir rejimlari bilan zamonaviy futbol simulyatori.",
+                    ru: 'Современный футбольный симулятор с новыми командными тактиками и режимами турниров.',
+                    en: 'Modern football simulation with tactical squad roles, club modes, and competitive online play.'
+                },
+                minReq: {
+                    os: 'Windows 10 64-bit',
+                    cpu: 'AMD Ryzen 5 1600 or Intel Core i5-6600K',
+                    ram: '8 GB RAM',
+                    gpu: 'AMD RX 570 or NVIDIA GTX 1050 Ti',
+                    dx: 'Version 12',
+                    storage: '100 GB',
+                    extra: '1080p Medium'
+                },
+                recReq: {
+                    os: 'Windows 10 / 11 64-bit',
+                    cpu: 'AMD Ryzen 7 2700X or Intel Core i7-6700',
+                    ram: '12 GB RAM',
+                    gpu: 'AMD RX 5600 XT or NVIDIA GTX 1660',
+                    dx: 'Version 12',
+                    storage: '100 GB SSD',
+                    extra: '1080p High, 60 FPS'
+                }
+            },
+            {
+                id: 'counter-strike-2-prime',
+                title: {
+                    uz: 'Counter-Strike 2 Prime',
+                    ru: 'Counter-Strike 2 Prime',
+                    en: 'Counter-Strike 2 Prime'
+                },
+                genre: 'Shooter',
+                tags: ['Shooter', 'Tactical', 'Esports'],
+                priceUzs: 185000,
+                oldPriceUzs: 185000,
+                discount: 0,
+                rating: 4.82,
+                featured: false,
+                image: 'https://placehold.co/960x440/160b2c/f3e8ff?text=Counter-Strike+2+Prime',
+                description: {
+                    uz: "Prime statusi, reytingli o'yinlar va maxsus drop imkoniyatiga ega taktik kibersport shuteri.",
+                    ru: 'Тактический киберспортивный шутер со статусом Prime, рейтинговыми матчами и особыми наградами.',
+                    en: 'Competitive tactical shooter with Prime matchmaking status, ranked seasons, and drops.'
+                },
+                minReq: {
+                    os: 'Windows 10',
+                    cpu: '4 hardware CPU threads - Intel Core i5 750 or higher',
+                    ram: '8 GB RAM',
+                    gpu: 'Video card must be 1 GB or more and DirectX 11 compatible',
+                    dx: 'Version 11',
+                    storage: '85 GB',
+                    extra: '64-bit OS required'
+                },
+                recReq: {
+                    os: 'Windows 10 / 11',
+                    cpu: 'Intel Core i5-9600K or AMD Ryzen 5 3600',
+                    ram: '16 GB RAM',
+                    gpu: 'NVIDIA GeForce RTX 2060 or AMD Radeon RX 6600',
+                    dx: 'Version 11',
+                    storage: '85 GB SSD',
+                    extra: '1080p High, 144+ FPS'
+                }
+            }
+        ];
+
+        // Localized strings for uz, ru, en (No toast notifications on language change)
+        const I18N = {
+            uz: {
+                pageTitle: 'PlaydeckUz — Raqamli PC o‘yinlar do‘koni',
+                searchPlaceholder: 'O‘yin, janr yoki teg bo‘yicha qidiruv...',
+                cartLabel: 'Savat',
+                signInLabel: 'Kirish',
+                registerLabel: 'Ro‘yxatdan o‘tish',
+                accountPrefix: 'Akkaunt haqida:',
+                menuStoreSettings: 'Do‘kon sozlamalari',
+                menuSwitchAccount: 'Boshqa akkauntga kirish',
+                menuSignOut: 'Akkauntdan chiqish',
+                platformHeading: 'Platforma',
+                navStore: 'Do‘kon',
+                navLibrary: 'Kutubxona',
+                navTopupHub: 'Steam & PUBG UC 24/7',
+                navWishlist: 'Saralanganlar',
+                navSettings: 'Sozlamalar',
+                filtersTitle: 'Filtrlar',
+                resetBtn: 'Tozalash',
+                genresLabel: 'Janrlar',
+                maxPriceLabel: 'Maksimal narx',
+                discountsOnly: 'Faqat chegirmalar',
+                promoTitle: 'Uzcard va Humo — 0% komissiya!',
+                promoDesc: 'Hisobni so‘mda to‘ldiring va litsenziyali PC o‘yinlarni xarid qiling.',
+                promoBtn: 'Hisobni to‘ldirish',
+                catalogHeading: 'O‘yinlar katalogi',
+                foundGamesPrefix: 'Topilgan o‘yinlar:',
+                sortLabel: 'Saralash:',
+                sortPopular: 'Mashhurlari',
+                sortPriceAsc: 'Arzonroq',
+                sortPriceDesc: 'Qimmatroq',
+                sortRating: 'Reyting',
+                addToCart: 'Savatga',
+                inCart: 'Savatda',
+                inLibrary: 'Kutubxonada',
+                detailsBtn: 'Batafsil',
+                freeLabel: 'Bepul',
+                featuredBadge: 'HAFTA XITI',
+                backToStore: 'Do‘konga qaytish',
+                sysReqHeading: 'Tizim talablari',
+                minColHeading: 'MINIMAL:',
+                recColHeading: 'TAVSIYA ETILGAN:',
+                specOs: 'OT',
+                specCpu: 'Protsessor',
+                specRam: 'Operativ xotira',
+                specGpu: 'Videokarta',
+                specDx: 'DirectX',
+                specStorage: 'Diskdagi joy',
+                specExtra: 'Qo‘shimcha',
+                authModalTitle: 'PlaydeckUz akkaunti',
+                signInIdLabel: 'Nik yoki Gmail',
+                signInPassLabel: 'Parol',
+                regNickLabel: 'O‘yinchi niki',
+                regGmailLabel: 'Gmail',
+                regPassLabel: 'Parol (kamida 6 belgi)',
+                errSignInFields: 'Nik/Gmail va parolni kiriting.',
+                errRegFields: 'O‘yinchi niki, Gmail va kamida 6 belgili parolni kiriting.',
+                langModalTitle: 'Tilni tanlang',
+                cartModalTitle: 'Savat',
+                cartEmpty: 'Savat hozircha bo‘sh.',
+                cartTotalLabel: 'Jami:',
+                checkoutBtn: 'Sotib olish',
+                errInsufficientBalance: 'Hamyonda mablag‘ yetarli emas.',
+                walletModalTitle: 'Hamyonni to‘ldirish',
+                walletMethodText: 'Uzcard & Humo — 0% komissiya',
+                walletAmountLabel: 'Summa (UZS)',
+                walletConfirmBtn: 'Hisobni to‘ldirish',
+                errWalletAmount: 'Kamida 5 000 UZS miqdorida summa kiriting.',
+                wishlistLabel: 'Saralangan',
+                inWishlistLabel: 'Saralanganlarda',
+                libraryEmpty: 'Kutubxonangizda hali o‘yinlar yo‘q.',
+                wishlistEmpty: 'Saralangan o‘yinlar ro‘yxati bo‘sh.',
+                settingsSubtitle: 'Til va interfeys sozlamalarini boshqaring.',
+                topupHubSubtitle: 'Steam hisobini va PUBG Mobile UC ni 24/7 to‘ldirish.',
+                topupHubNote: 'To‘lovlar Uzcard va Humo kartalari orqali 0% komissiya bilan qabul qilinadi.'
+            },
+            ru: {
+                pageTitle: 'PlaydeckUz — Цифровой магазин ПК-игр',
+                searchPlaceholder: 'Поиск по игре, жанру или тегу...',
+                cartLabel: 'Корзина',
+                signInLabel: 'Войти',
+                registerLabel: 'Регистрация',
+                accountPrefix: 'Об аккаунте:',
+                menuStoreSettings: 'Настройки магазина',
+                menuSwitchAccount: 'Войти в другой аккаунт',
+                menuSignOut: 'Выйти из аккаунта',
+                platformHeading: 'Платформа',
+                navStore: 'Магазин',
+                navLibrary: 'Библиотека',
+                navTopupHub: 'Steam и PUBG UC 24/7',
+                navWishlist: 'Избранное',
+                navSettings: 'Настройки',
+                filtersTitle: 'Фильтры',
+                resetBtn: 'Сбросить',
+                genresLabel: 'Жанры',
+                maxPriceLabel: 'Макс. цена',
+                discountsOnly: 'Только скидки',
+                promoTitle: 'Uzcard и Humo — 0% комиссии!',
+                promoDesc: 'Пополняйте баланс в сумах и покупайте лицензионные игры для ПК.',
+                promoBtn: 'Пополнить баланс',
+                catalogHeading: 'Каталог игр',
+                foundGamesPrefix: 'Найдено игр:',
+                sortLabel: 'Сортировка:',
+                sortPopular: 'Популярные',
+                sortPriceAsc: 'Дешевле',
+                sortPriceDesc: 'Дороже',
+                sortRating: 'По рейтингу',
+                addToCart: 'В корзину',
+                inCart: 'В корзине',
+                inLibrary: 'В библиотеке',
+                detailsBtn: 'Подробнее',
+                freeLabel: 'Бесплатно',
+                featuredBadge: 'ХИТ НЕДЕЛИ',
+                backToStore: 'Вернуться в магазин',
+                sysReqHeading: 'Системные требования',
+                minColHeading: 'МИНИМАЛЬНЫЕ:',
+                recColHeading: 'РЕКОМЕНДОВАННЫЕ:',
+                specOs: 'ОС',
+                specCpu: 'Процессор',
+                specRam: 'Оперативная память',
+                specGpu: 'Видеокарта',
+                specDx: 'DirectX',
+                specStorage: 'Место на диске',
+                specExtra: 'Дополнительно',
+                authModalTitle: 'Аккаунт PlaydeckUz',
+                signInIdLabel: 'Ник или Gmail',
+                signInPassLabel: 'Пароль',
+                regNickLabel: 'Ник игрока',
+                regGmailLabel: 'Gmail',
+                regPassLabel: 'Пароль (не менее 6 символов)',
+                errSignInFields: 'Введите ник/Gmail и пароль.',
+                errRegFields: 'Введите ник игрока, Gmail и пароль не короче 6 символов.',
+                langModalTitle: 'Выберите язык',
+                cartModalTitle: 'Корзина',
+                cartEmpty: 'Корзина пока пуста.',
+                cartTotalLabel: 'Итого:',
+                checkoutBtn: 'Купить',
+                errInsufficientBalance: 'Недостаточно средств на балансе.',
+                walletModalTitle: 'Пополнение кошелька',
+                walletMethodText: 'Uzcard и Humo — 0% комиссии',
+                walletAmountLabel: 'Сумма (UZS)',
+                walletConfirmBtn: 'Пополнить баланс',
+                errWalletAmount: 'Введите сумму не менее 5 000 UZS.',
+                wishlistLabel: 'В избранное',
+                inWishlistLabel: 'В избранном',
+                libraryEmpty: 'В вашей библиотеке пока нет игр.',
+                wishlistEmpty: 'Список избранного пока пуст.',
+                settingsSubtitle: 'Управление языком и параметрами интерфейса.',
+                topupHubSubtitle: 'Пополнение Steam и PUBG Mobile UC круглосуточно 24/7.',
+                topupHubNote: 'Оплата картами Uzcard и Humo проходит с комиссией 0%.'
+            },
+            en: {
+                pageTitle: 'PlaydeckUz — Digital PC Game Marketplace',
+                searchPlaceholder: 'Search by game, genre, or tag...',
+                cartLabel: 'Cart',
+                signInLabel: 'Sign In',
+                registerLabel: 'Register',
+                accountPrefix: 'Account info:',
+                menuStoreSettings: 'Store settings',
+                menuSwitchAccount: 'Switch account',
+                menuSignOut: 'Sign out',
+                platformHeading: 'Platform',
+                navStore: 'Store',
+                navLibrary: 'Library',
+                navTopupHub: 'Steam & PUBG UC 24/7',
+                navWishlist: 'Wishlist',
+                navSettings: 'Settings',
+                filtersTitle: 'Filters',
+                resetBtn: 'Reset',
+                genresLabel: 'Genres',
+                maxPriceLabel: 'Max price',
+                discountsOnly: 'Discounted only',
+                promoTitle: 'Uzcard & Humo — 0% commission!',
+                promoDesc: 'Top up your balance in UZS and buy official PC games.',
+                promoBtn: 'Top up balance',
+                catalogHeading: 'Games Catalog',
+                foundGamesPrefix: 'Games found:',
+                sortLabel: 'Sort by:',
+                sortPopular: 'Popular',
+                sortPriceAsc: 'Price: Low to High',
+                sortPriceDesc: 'Price: High to Low',
+                sortRating: 'Top Rated',
+                addToCart: 'Add to cart',
+                inCart: 'In cart',
+                inLibrary: 'In library',
+                detailsBtn: 'Details',
+                freeLabel: 'Free',
+                featuredBadge: 'FEATURED',
+                backToStore: 'Back to store',
+                sysReqHeading: 'System Requirements',
+                minColHeading: 'MINIMUM:',
+                recColHeading: 'RECOMMENDED:',
+                specOs: 'OS',
+                specCpu: 'Processor',
+                specRam: 'Memory',
+                specGpu: 'Graphics',
+                specDx: 'DirectX',
+                specStorage: 'Storage',
+                specExtra: 'Additional',
+                authModalTitle: 'PlaydeckUz Account',
+                signInIdLabel: 'Nickname or Gmail',
+                signInPassLabel: 'Password',
+                regNickLabel: 'Player Nickname',
+                regGmailLabel: 'Gmail',
+                regPassLabel: 'Password (at least 6 characters)',
+                errSignInFields: 'Please enter your nickname/Gmail and password.',
+                errRegFields: 'Enter a Player Nickname, Gmail, and password of at least 6 characters.',
+                langModalTitle: 'Select Language',
+                cartModalTitle: 'Cart',
+                cartEmpty: 'Your cart is currently empty.',
+                cartTotalLabel: 'Total:',
+                checkoutBtn: 'Checkout',
+                errInsufficientBalance: 'Insufficient wallet balance.',
+                walletModalTitle: 'Top Up Wallet',
+                walletMethodText: 'Uzcard & Humo — 0% commission',
+                walletAmountLabel: 'Amount (UZS)',
+                walletConfirmBtn: 'Top up balance',
+                errWalletAmount: 'Enter an amount of at least 5,000 UZS.',
+                wishlistLabel: 'Wishlist',
+                inWishlistLabel: 'In wishlist',
+                libraryEmpty: 'No games in your library yet.',
+                wishlistEmpty: 'Your wishlist is currently empty.',
+                settingsSubtitle: 'Manage language and storefront preferences.',
+                topupHubSubtitle: '24/7 Steam wallet & PUBG Mobile UC top-up.',
+                topupHubNote: 'Uzcard and Humo payments are processed with 0% commission.'
+            }
+        };
+
+        const GENRE_LABELS = {
+            All: { uz: 'Barchasi', ru: 'Все', en: 'All' },
+            Action: { uz: 'Ekshn', ru: 'Экшен', en: 'Action' },
+            RPG: { uz: 'RPG', ru: 'RPG', en: 'RPG' },
+            Shooter: { uz: 'Shuter', ru: 'Шутер', en: 'Shooter' },
+            Racing: { uz: 'Poyga', ru: 'Гонки', en: 'Racing' },
+            'Open World': { uz: 'Ochiq dunyo', ru: 'Открытый мир', en: 'Open World' },
+            Strategy: { uz: 'Strategiya', ru: 'Стратегия', en: 'Strategy' },
+            Sports: { uz: 'Sport', ru: 'Спорт', en: 'Sports' }
+        };
+
+        function createDefaultState() {
+            return {
+                lang: 'uz',
+                isGuest: true,
+                user: {
+                    nickname: 'ProPlayer_UZ',
+                    gmail: 'user@gmail.com'
+                },
+                balanceUzs: 500000,
+                cart: [],
+                library: ['dota-2-starter-pack'],
+                wishlist: [],
+                section: 'store',
+                search: '',
+                genre: 'All',
+                maxPrice: 500000,
+                discountsOnly: false,
+                sortBy: 'popular',
+                authMode: 'signin',
+                activeDetailGameId: null
+            };
+        }
+
+        let appState = createDefaultState();
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                console.warn('Could not persist state:', err);
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                const def = createDefaultState();
+                appState = {
+                    ...def,
+                    ...parsed,
+                    lang: ['uz', 'ru', 'en'].includes(parsed.lang) ? parsed.lang : 'uz',
+                    isGuest: typeof parsed.isGuest === 'boolean' ? parsed.isGuest : true,
+                    user: {
+                        ...def.user,
+                        ...(parsed.user || {})
+                    },
+                    cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+                    library: Array.isArray(parsed.library) ? parsed.library : def.library,
+                    wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : []
+                };
+            } catch (err) {
+                appState = createDefaultState();
+            }
+        }
+
+        function t(key) {
+            const dict = I18N[appState.lang] || I18N.uz;
+            return dict[key] || I18N.uz[key] || '';
+        }
+
+        function formatUZS(amount) {
+            const num = Number(amount) || 0;
+            if (num === 0) return t('freeLabel');
+            const spaced = Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            return `${spaced} UZS`;
+        }
+
+        function formatWalletUZS(amount) {
+            const num = Number(amount) || 0;
+            const spaced = Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            return `${spaced} UZS`;
+        }
+
+        // Language switching with zero toast popups
+        function applyLanguage(langCode) {
+            if (!['uz', 'ru', 'en'].includes(langCode)) return;
+            appState.lang = langCode;
+            document.documentElement.lang = langCode;
+            saveState();
+            closeLanguageModal();
+            renderAll();
+        }
+
+        function openLanguageModal() {
+            closeAccountDropdown();
+            const modal = document.getElementById('languageModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            updateLanguageModalActiveStyles();
+        }
+
+        function closeLanguageModal() {
+            const modal = document.getElementById('languageModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function updateLanguageModalActiveStyles() {
+            const map = {
+                uz: document.getElementById('langBtnUz'),
+                ru: document.getElementById('langBtnRu'),
+                en: document.getElementById('langBtnEn')
+            };
+            Object.entries(map).forEach(([code, btn]) => {
+                if (!btn) return;
+                if (appState.lang === code) {
+                    btn.className = 'w-full flex items-center justify-between px-4 py-3 rounded-2xl border border-purple-500 bg-purple-600/25 text-white text-sm font-extrabold transition-all';
+                } else {
+                    btn.className = 'w-full flex items-center justify-between px-4 py-3 rounded-2xl border border-brand-border bg-brand-surface text-purple-200 hover:border-purple-500/60 text-sm font-bold transition-all';
+                }
+            });
+        }
+
+        // Top Bar & Signed-In Account Dropdown
+        function closeAccountDropdown() {
+            const dd = document.getElementById('accountDropdown');
+            if (dd) dd.classList.add('hidden');
+        }
+
+        function toggleAccountDropdown() {
+            const dd = document.getElementById('accountDropdown');
+            if (!dd) return;
+            dd.classList.toggle('hidden');
+        }
+
+        function handleAccountButtonClick() {
+            if (appState.isGuest) {
+                openAuthModal('signin');
+            } else {
+                toggleAccountDropdown();
+            }
+        }
+
+        function handleMenuStoreSettings() {
+            closeAccountDropdown();
+            openLanguageModal();
+        }
+
+        function handleMenuSwitchAccount() {
+            closeAccountDropdown();
+            openAuthModal('signin');
+        }
+
+        function handleMenuSignOut() {
+            closeAccountDropdown();
+            appState.isGuest = true;
+            appState.cart = [];
+            saveState();
+            renderAll();
+        }
+
+        function renderTopBar() {
+            document.title = t('pageTitle');
+            const langCodeEl = document.getElementById('topLangCode');
+            if (langCodeEl) langCodeEl.textContent = appState.lang.toUpperCase();
+
+            const desktopSearch = document.getElementById('desktopSearchInput');
+            const mobileSearch = document.getElementById('mobileSearchInput');
+            if (desktopSearch) {
+                desktopSearch.placeholder = t('searchPlaceholder');
+                if (desktopSearch.value !== appState.search) desktopSearch.value = appState.search;
+            }
+            if (mobileSearch) {
+                mobileSearch.placeholder = t('searchPlaceholder');
+                if (mobileSearch.value !== appState.search) mobileSearch.value = appState.search;
+            }
+
+            const walletBtn = document.getElementById('topWalletBtn');
+            const cartBtn = document.getElementById('topCartBtn');
+            const accLabel = document.getElementById('topAccountLabel');
+            const accChevron = document.getElementById('topAccountChevron');
+
+            if (appState.isGuest) {
+                // Guest state: hide wallet and cart in header
+                if (walletBtn) {
+                    walletBtn.classList.add('hidden');
+                    walletBtn.classList.remove('flex');
+                }
+                if (cartBtn) {
+                    cartBtn.classList.add('hidden');
+                    cartBtn.classList.remove('flex');
+                }
+                if (accLabel) accLabel.textContent = t('signInLabel');
+                if (accChevron) accChevron.classList.add('hidden');
+                closeAccountDropdown();
+            } else {
+                // Signed-in state: show wallet and cart in header
+                if (walletBtn) {
+                    walletBtn.classList.remove('hidden');
+                    walletBtn.classList.add('flex');
+                }
+                if (cartBtn) {
+                    cartBtn.classList.remove('hidden');
+                    cartBtn.classList.add('flex');
+                }
+                const walletBalEl = document.getElementById('topWalletBalance');
+                if (walletBalEl) walletBalEl.textContent = formatWalletUZS(appState.balanceUzs);
+
+                const cartLblEl = document.getElementById('topCartLabel');
+                const cartCntEl = document.getElementById('topCartCount');
+                if (cartLblEl) cartLblEl.textContent = t('cartLabel');
+                if (cartCntEl) cartCntEl.textContent = String(appState.cart.length);
+
+                if (accLabel) accLabel.textContent = appState.user.nickname || 'ProPlayer_UZ';
+                if (accChevron) accChevron.classList.remove('hidden');
+
+                // Update dropdown labels
+                const infoTitle = document.getElementById('dropdownInfoTitle');
+                const infoSummary = document.getElementById('dropdownAccountSummary');
+                const settingsLbl = document.getElementById('menuStoreSettingsText');
+                const switchLbl = document.getElementById('menuSwitchAccountText');
+                const signOutLbl = document.getElementById('menuSignOutText');
+
+                if (infoTitle) infoTitle.textContent = t('accountPrefix');
+                if (infoSummary) {
+                    infoSummary.textContent = `${appState.user.nickname} • ${appState.user.gmail}`;
+                }
+                if (settingsLbl) settingsLbl.textContent = t('menuStoreSettings');
+                if (switchLbl) switchLbl.textContent = t('menuSwitchAccount');
+                if (signOutLbl) signOutLbl.textContent = t('menuSignOut');
+            }
+        }
+
+        // Auth Modal Logic (No Demo / Demo Admin buttons)
+        function openAuthModal(mode = 'signin') {
+            closeAccountDropdown();
+            appState.authMode = mode === 'register' ? 'register' : 'signin';
+            const modal = document.getElementById('authModal');
+            const errEl = document.getElementById('authFeedbackError');
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+            if (modal) modal.classList.remove('hidden');
+            syncAuthModalView();
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('authModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function setAuthMode(mode) {
+            appState.authMode = mode === 'register' ? 'register' : 'signin';
+            const errEl = document.getElementById('authFeedbackError');
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+            syncAuthModalView();
+        }
+
+        function syncAuthModalView() {
+            const isRegister = appState.authMode === 'register';
+            const heading = document.getElementById('authModalHeading');
+            const tabSignIn = document.getElementById('authTabSignIn');
+            const tabRegister = document.getElementById('authTabRegister');
+            const signInBox = document.getElementById('signInFields');
+            const regBox = document.getElementById('registerFields');
+            const submitBtnText = document.getElementById('authSubmitBtnText');
+
+            if (heading) heading.textContent = t('authModalTitle');
+            if (tabSignIn) {
+                tabSignIn.textContent = t('signInLabel');
+                tabSignIn.className = !isRegister
+                    ? 'py-2 rounded-xl text-xs font-extrabold bg-purple-600 text-white shadow transition-all'
+                    : 'py-2 rounded-xl text-xs font-extrabold text-purple-300 hover:text-white transition-all';
+            }
+            if (tabRegister) {
+                tabRegister.textContent = t('registerLabel');
+                tabRegister.className = isRegister
+                    ? 'py-2 rounded-xl text-xs font-extrabold bg-purple-600 text-white shadow transition-all'
+                    : 'py-2 rounded-xl text-xs font-extrabold text-purple-300 hover:text-white transition-all';
+            }
+
+            if (signInBox) signInBox.classList.toggle('hidden', isRegister);
+            if (regBox) regBox.classList.toggle('hidden', !isRegister);
+
+            const sIdLbl = document.getElementById('signInIdLabel');
+            const sPassLbl = document.getElementById('signInPassLabel');
+            const rNickLbl = document.getElementById('regNickLabel');
+            const rGmailLbl = document.getElementById('regGmailLabel');
+            const rPassLbl = document.getElementById('regPassLabel');
+
+            if (sIdLbl) sIdLbl.textContent = t('signInIdLabel');
+            if (sPassLbl) sPassLbl.textContent = t('signInPassLabel');
+            if (rNickLbl) rNickLbl.textContent = t('regNickLabel');
+            if (rGmailLbl) rGmailLbl.textContent = t('regGmailLabel');
+            if (rPassLbl) rPassLbl.textContent = t('regPassLabel');
+
+            if (submitBtnText) {
+                submitBtnText.textContent = isRegister ? t('registerLabel') : t('signInLabel');
+            }
+        }
+
+        function submitAuthForm(event) {
+            event.preventDefault();
+            const errEl = document.getElementById('authFeedbackError');
+            const showErr = (msg) => {
+                if (!errEl) return;
+                errEl.textContent = msg;
+                errEl.classList.remove('hidden');
+            };
+
+            if (appState.authMode === 'register') {
+                const nickVal = (document.getElementById('regNicknameInput')?.value || '').trim();
+                const gmailVal = (document.getElementById('regGmailInput')?.value || '').trim();
+                const passVal = (document.getElementById('regPasswordInput')?.value || '').trim();
+
+                if (!nickVal || !gmailVal || passVal.length < 6) {
+                    showErr(t('errRegFields'));
+                    return;
+                }
+                appState.user = {
+                    nickname: nickVal,
+                    gmail: gmailVal
+                };
+                appState.isGuest = false;
+            } else {
+                const idVal = (document.getElementById('signInIdentifierInput')?.value || '').trim();
+                const passVal = (document.getElementById('signInPasswordInput')?.value || '').trim();
+
+                if (!idVal || !passVal) {
+                    showErr(t('errSignInFields'));
+                    return;
+                }
+                if (idVal.includes('@')) {
+                    const derivedNick = idVal.split('@')[0] || 'ProPlayer_UZ';
+                    appState.user = {
+                        nickname: derivedNick,
+                        gmail: idVal
+                    };
+                } else {
+                    appState.user = {
+                        nickname: idVal,
+                        gmail: appState.user.gmail || 'user@gmail.com'
+                    };
+                }
+                appState.isGuest = false;
+            }
+
+            saveState();
+            closeAuthModal();
+            renderAll();
+        }
+
+        // Navigation & Filtering
+        function navigateSection(sectionName) {
+            appState.section = sectionName;
+            saveState();
+            renderSections();
+            renderSidebar();
+        }
+
+        function handleSearchQuery(val) {
+            appState.search = val || '';
+            const dInput = document.getElementById('desktopSearchInput');
+            const mInput = document.getElementById('mobileSearchInput');
+            if (dInput && dInput.value !== appState.search) dInput.value = appState.search;
+            if (mInput && mInput.value !== appState.search) mInput.value = appState.search;
+            saveState();
+            renderCatalog();
+        }
+
+        function selectGenreFilter(genre) {
+            appState.genre = genre;
+            saveState();
+            renderGenreButtons();
+            renderCatalog();
+        }
+
+        function handleMaxPriceChange(value) {
+            const numeric = Number(value) || 0;
+            appState.maxPrice = numeric;
+            const display = document.getElementById('maxPriceDisplay');
+            if (display) display.textContent = `${Math.round(numeric).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} UZS`;
+            saveState();
+            renderCatalog();
+        }
+
+        function handleDiscountToggle(checked) {
+            appState.discountsOnly = Boolean(checked);
+            saveState();
+            renderCatalog();
+        }
+
+        function handleSortSelection(sortValue) {
+            appState.sortBy = sortValue;
+            saveState();
+            renderCatalog();
+        }
+
+        function resetAllFilters() {
+            appState.search = '';
+            appState.genre = 'All';
+            appState.maxPrice = 500000;
+            appState.discountsOnly = false;
+            appState.sortBy = 'popular';
+
+            const dInput = document.getElementById('desktopSearchInput');
+            const mInput = document.getElementById('mobileSearchInput');
+            const slider = document.getElementById('maxPriceSlider');
+            const discChk = document.getElementById('discountOnlyInput');
+            const sortSel = document.getElementById('catalogSortSelect');
+
+            if (dInput) dInput.value = '';
+            if (mInput) mInput.value = '';
+            if (slider) slider.value = '500000';
+            if (discChk) discChk.checked = false;
+            if (sortSel) sortSel.value = 'popular';
+
+            saveState();
+            renderGenreButtons();
+            renderCatalog();
+        }
+
+        function getFilteredSortedGames() {
+            const query = appState.search.trim().toLowerCase();
+            let list = GAMES.filter((game) => {
+                if (appState.genre !== 'All' && game.genre !== appState.genre) return false;
+                if (appState.discountsOnly && (!game.discount || game.discount <= 0)) return false;
+                if (game.priceUzs > appState.maxPrice) return false;
+                if (query) {
+                    const titleStr = (game.title[appState.lang] || game.title.uz).toLowerCase();
+                    const genreStr = game.genre.toLowerCase();
+                    const tagsStr = (game.tags || []).join(' ').toLowerCase();
+                    if (!titleStr.includes(query) && !genreStr.includes(query) && !tagsStr.includes(query)) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+
+            if (appState.sortBy === 'price_asc') {
+                list = [...list].sort((a, b) => a.priceUzs - b.priceUzs);
+            } else if (appState.sortBy === 'price_desc') {
+                list = [...list].sort((a, b) => b.priceUzs - a.priceUzs);
+            } else if (appState.sortBy === 'rating') {
+                list = [...list].sort((a, b) => b.rating - a.rating);
+            }
+            return list;
+        }
+
+        // Cart & Wishlist Actions
+        function addGameToCart(gameId) {
+            if (appState.isGuest) {
+                openAuthModal('signin');
+                return;
+            }
+            if (appState.library.includes(gameId)) return;
+            if (!appState.cart.includes(gameId)) {
+                appState.cart.push(gameId);
+                saveState();
+                renderAll();
+            }
+        }
+
+        function removeGameFromCart(gameId) {
+            appState.cart = appState.cart.filter((id) => id !== gameId);
+            saveState();
+            renderTopBar();
+            renderCartModal();
+        }
+
+        function toggleWishlistGame(gameId) {
+            if (appState.wishlist.includes(gameId)) {
+                appState.wishlist = appState.wishlist.filter((id) => id !== gameId);
+            } else {
+                appState.wishlist.push(gameId);
+            }
+            saveState();
+            renderSidebar();
+            renderCatalog();
+            if (appState.section === 'wishlist') renderSecondarySection();
+            if (appState.activeDetailGameId === gameId) openGameDetailsModal(gameId);
+        }
+
+        function openCartModal() {
+            if (appState.isGuest) {
+                openAuthModal('signin');
+                return;
+            }
+            const statusEl = document.getElementById('cartStatusMessage');
+            if (statusEl) {
+                statusEl.textContent = '';
+                statusEl.classList.add('hidden');
+            }
+            const modal = document.getElementById('cartModal');
+            if (modal) modal.classList.remove('hidden');
+            renderCartModal();
+        }
+
+        function closeCartModal() {
+            const modal = document.getElementById('cartModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function renderCartModal() {
+            const heading = document.getElementById('cartModalHeading');
+            const totalLbl = document.getElementById('cartTotalLabel');
+            const checkoutBtn = document.getElementById('cartCheckoutBtn');
+            const listContainer = document.getElementById('cartItemsList');
+            const totalAmountEl = document.getElementById('cartTotalAmount');
+
+            if (heading) heading.innerHTML = `<i class="fa-solid fa-cart-shopping text-purple-400"></i><span>${t('cartModalTitle')}</span>`;
+            if (totalLbl) totalLbl.textContent = t('cartTotalLabel');
+            if (checkoutBtn) checkoutBtn.textContent = t('checkoutBtn');
+
+            if (!listContainer) return;
+            if (appState.cart.length === 0) {
+                listContainer.innerHTML = `<div class="py-8 text-center text-sm text-purple-300/75">${t('cartEmpty')}</div>`;
+                if (totalAmountEl) totalAmountEl.textContent = formatWalletUZS(0);
+                return;
+            }
+
+            let sum = 0;
+            listContainer.innerHTML = appState.cart
+                .map((id) => {
+                    const game = GAMES.find((g) => g.id === id);
+                    if (!game) return '';
+                    sum += game.priceUzs;
+                    const title = game.title[appState.lang] || game.title.uz;
+                    return `
+                        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-brand-surface border border-brand-border">
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-extrabold text-white truncate">${title}</div>
+                                <div class="text-xs font-bold text-purple-300">${formatUZS(game.priceUzs)}</div>
+                            </div>
+                            <button
+                                type="button"
+                                onclick="removeGameFromCart('${game.id}')"
+                                class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 flex items-center justify-center shrink-0"
+                            >
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    `;
+                })
+                .join('');
+
+            if (totalAmountEl) totalAmountEl.textContent = formatWalletUZS(sum);
+        }
+
+        function processCartCheckout() {
+            const statusEl = document.getElementById('cartStatusMessage');
+            if (appState.cart.length === 0) return;
+
+            const total = appState.cart.reduce((acc, id) => {
+                const game = GAMES.find((g) => g.id === id);
+                return acc + (game ? game.priceUzs : 0);
+            }, 0);
+
+            if (appState.balanceUzs < total) {
+                if (statusEl) {
+                    statusEl.textContent = t('errInsufficientBalance');
+                    statusEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            appState.balanceUzs -= total;
+            appState.cart.forEach((id) => {
+                if (!appState.library.includes(id)) appState.library.push(id);
+            });
+            appState.cart = [];
+            saveState();
+            closeCartModal();
+            renderAll();
+        }
+
+        // Wallet Top-Up Modal
+        function openWalletModal() {
+            if (appState.isGuest) {
+                openAuthModal('signin');
+                return;
+            }
+            const statusEl = document.getElementById('walletStatusMessage');
+            if (statusEl) {
+                statusEl.textContent = '';
+                statusEl.classList.add('hidden');
+            }
+            const modal = document.getElementById('walletModal');
+            if (modal) modal.classList.remove('hidden');
+            syncWalletLabels();
+        }
+
+        function closeWalletModal() {
+            const modal = document.getElementById('walletModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function syncWalletLabels() {
+            const heading = document.getElementById('walletModalHeading');
+            const badge = document.getElementById('walletMethodBadge');
+            const amtLbl = document.getElementById('walletAmountLabel');
+            const confirmBtn = document.getElementById('walletConfirmBtn');
+
+            if (heading) heading.innerHTML = `<i class="fa-solid fa-wallet text-purple-400"></i><span>${t('walletModalTitle')}</span>`;
+            if (badge) badge.textContent = t('walletMethodText');
+            if (amtLbl) amtLbl.textContent = t('walletAmountLabel');
+            if (confirmBtn) confirmBtn.textContent = t('walletConfirmBtn');
+        }
+
+        function selectPresetTopup(amount) {
+            const input = document.getElementById('walletAmountInput');
+            if (input) input.value = String(amount);
+        }
+
+        function confirmWalletTopup() {
+            const input = document.getElementById('walletAmountInput');
+            const statusEl = document.getElementById('walletStatusMessage');
+            const amount = Number(input ? input.value : 0);
+
+            if (!amount || amount < 5000) {
+                if (statusEl) {
+                    statusEl.textContent = t('errWalletAmount');
+                    statusEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            appState.balanceUzs += amount;
+            saveState();
+            closeWalletModal();
+            renderTopBar();
+            if (appState.section === 'topup_hub') renderSecondarySection();
+        }
+
+        function handlePromoStripClick() {
+            if (appState.isGuest) {
+                openAuthModal('signin');
+            } else {
+                openWalletModal();
+            }
+        }
+
+        // Game Details Modal (Side-by-Side System Requirements: Minimum vs Recommended)
+        function openGameDetailsModal(gameId) {
+            const game = GAMES.find((g) => g.id === gameId);
+            if (!game) return;
+
+            appState.activeDetailGameId = game.id;
+            const modal = document.getElementById('gameDetailsModal');
+            if (!modal) return;
+
+            const title = game.title[appState.lang] || game.title.uz;
+            const desc = game.description[appState.lang] || game.description.uz;
+            const genreText = (GENRE_LABELS[game.genre] && GENRE_LABELS[game.genre][appState.lang]) || game.genre;
+
+            const coverEl = document.getElementById('detailModalCover');
+            const genreEl = document.getElementById('detailModalGenre');
+            const ratingEl = document.getElementById('detailModalRating');
+            const titleEl = document.getElementById('detailModalTitle');
+            const descEl = document.getElementById('detailModalDescription');
+            const priceBlock = document.getElementById('detailModalPriceBlock');
+            const tagsBox = document.getElementById('detailModalTags');
+
+            if (coverEl) {
+                coverEl.src = game.image;
+                coverEl.alt = title;
+            }
+            if (genreEl) genreEl.textContent = genreText;
+            if (ratingEl) ratingEl.textContent = String(game.rating);
+            if (titleEl) titleEl.textContent = title;
+            if (descEl) descEl.textContent = desc;
+
+            if (priceBlock) {
+                const discountBadge = game.discount > 0
+                    ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-xs font-black mr-2">-${game.discount}%</span>`
+                    : '';
+                const oldPriceHtml = game.oldPriceUzs > game.priceUzs
+                    ? `<div class="text-xs line-through text-purple-300/60">${formatUZS(game.oldPriceUzs)}</div>`
+                    : '';
+                priceBlock.innerHTML = `
+                    ${oldPriceHtml}
+                    <div class="text-base sm:text-lg font-black text-white flex items-center justify-end">
+                        ${discountBadge}<span>${formatUZS(game.priceUzs)}</span>
+                    </div>
+                `;
+            }
+
+            if (tagsBox) {
+                tagsBox.innerHTML = (game.tags || [])
+                    .map((tag) => `<span class="px-2.5 py-1 rounded-lg bg-brand-surface border border-brand-border text-[11px] font-bold text-purple-200">${tag}</span>`)
+                    .join('');
+            }
+
+            // Cart button in details modal: hidden when isGuest === true
+            const cartBtn = document.getElementById('detailModalCartBtn');
+            const cartText = document.getElementById('detailModalCartText');
+            const owned = appState.library.includes(game.id);
+            const inCart = appState.cart.includes(game.id);
+
+            if (cartBtn) {
+                if (appState.isGuest) {
+                    cartBtn.classList.add('hidden');
+                } else {
+                    cartBtn.classList.remove('hidden');
+                    if (owned) {
+                        if (cartText) cartText.textContent = t('inLibrary');
+                        cartBtn.onclick = null;
+                        cartBtn.disabled = true;
+                        cartBtn.className = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600/25 border border-emerald-500/40 text-emerald-200 flex items-center gap-2 cursor-default';
+                    } else if (inCart) {
+                        if (cartText) cartText.textContent = t('inCart');
+                        cartBtn.onclick = () => openCartModal();
+                        cartBtn.disabled = false;
+                        cartBtn.className = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-purple-700/40 border border-purple-400/50 text-white flex items-center gap-2 transition-all';
+                    } else {
+                        if (cartText) cartText.textContent = t('addToCart');
+                        cartBtn.onclick = () => {
+                            addGameToCart(game.id);
+                            openGameDetailsModal(game.id);
+                        };
+                        cartBtn.disabled = false;
+                        cartBtn.className = 'px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold btn-primary-gradient text-white flex items-center gap-2 transition-all';
+                    }
+                }
+            }
+
+            // Wishlist button
+            const wishBtn = document.getElementById('detailModalWishlistBtn');
+            const wishIcon = document.getElementById('detailModalWishlistIcon');
+            const wishText = document.getElementById('detailModalWishlistText');
+            const isWished = appState.wishlist.includes(game.id);
+            if (wishBtn) wishBtn.onclick = () => toggleWishlistGame(game.id);
+            if (wishIcon) wishIcon.className = isWished ? 'fa-solid fa-heart text-rose-400' : 'fa-regular fa-heart';
+            if (wishText) wishText.textContent = isWished ? t('inWishlistLabel') : t('wishlistLabel');
+
+            // Two-column system requirements
+            const sysTitle = document.getElementById('detailSysReqTitle');
+            const minHeading = document.getElementById('detailMinHeading');
+            const recHeading = document.getElementById('detailRecHeading');
+            const minSpecsEl = document.getElementById('detailMinSpecs');
+            const recSpecsEl = document.getElementById('detailRecSpecs');
+
+            if (sysTitle) sysTitle.textContent = t('sysReqHeading');
+            if (minHeading) minHeading.textContent = t('minColHeading');
+            if (recHeading) recHeading.textContent = t('recColHeading');
+
+            const specRows = [
+                { label: t('specOs'), key: 'os' },
+                { label: t('specCpu'), key: 'cpu' },
+                { label: t('specRam'), key: 'ram' },
+                { label: t('specGpu'), key: 'gpu' },
+                { label: t('specDx'), key: 'dx' },
+                { label: t('specStorage'), key: 'storage' },
+                { label: t('specExtra'), key: 'extra' }
+            ];
+
+            const renderSpecColumn = (container, reqObj) => {
+                if (!container || !reqObj) return;
+                container.innerHTML = specRows
+                    .map(
+                        (row) => `
+                        <div class="grid grid-cols-12 gap-2">
+                            <dt class="col-span-5 font-extrabold uppercase text-[11px] text-purple-300/75">${row.label}:</dt>
+                            <dd class="col-span-7 font-semibold text-purple-50">${reqObj[row.key] || '-'}</dd>
+                        </div>
+                    `
+                    )
+                    .join('');
+            };
+
+            renderSpecColumn(minSpecsEl, game.minReq);
+            renderSpecColumn(recSpecsEl, game.recReq);
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeGameDetailsModal() {
+            appState.activeDetailGameId = null;
+            const modal = document.getElementById('gameDetailsModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // Game Card Builder (Cart button hidden when isGuest === true)
+        function createGameCardHtml(game) {
+            const title = game.title[appState.lang] || game.title.uz;
+            const desc = game.description[appState.lang] || game.description.uz;
+            const genreName = (GENRE_LABELS[game.genre] && GENRE_LABELS[game.genre][appState.lang]) || game.genre;
+            const owned = appState.library.includes(game.id);
+            const inCart = appState.cart.includes(game.id);
+            const wished = appState.wishlist.includes(game.id);
+
+            const discountBadge = game.discount > 0
+                ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black">-${game.discount}%</span>`
+                : '';
+
+            const oldPriceHtml = game.oldPriceUzs > game.priceUzs
+                ? `<div class="text-[11px] line-through text-purple-300/55">${formatUZS(game.oldPriceUzs)}</div>`
+                : '';
+
+            let cartActionHtml = '';
+            if (!appState.isGuest) {
+                if (owned) {
+                    cartActionHtml = `
+                        <span class="px-3 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-200 text-xs font-extrabold flex items-center gap-1.5">
+                            <i class="fa-solid fa-check"></i>
+                            <span>${t('inLibrary')}</span>
+                        </span>
+                    `;
+                } else if (inCart) {
+                    cartActionHtml = `
+                        <button
+                            type="button"
+                            onclick="openCartModal()"
+                            class="px-3 py-2 rounded-xl bg-purple-700/40 border border-purple-400/50 text-white text-xs font-extrabold flex items-center gap-1.5 transition-all"
+                        >
+                            <i class="fa-solid fa-cart-check"></i>
+                            <span>${t('inCart')}</span>
+                        </button>
+                    `;
+                } else {
+                    cartActionHtml = `
+                        <button
+                            type="button"
+                            onclick="addGameToCart('${game.id}')"
+                            class="px-3.5 py-2 rounded-xl btn-primary-gradient text-white text-xs font-extrabold flex items-center gap-1.5 transition-all"
+                        >
+                            <i class="fa-solid fa-cart-plus"></i>
+                            <span>${t('addToCart')}</span>
+                        </button>
+                    `;
+                }
+            }
+
+            return `
+                <article class="rounded-2xl bg-brand-card border border-brand-border hover:border-purple-500/60 transition-all overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <div class="relative h-44 bg-brand-surface overflow-hidden">
+                            <img
+                                src="${game.image}"
+                                alt="${title}"
+                                onerror="this.src='https://placehold.co/640x320/160d29/a855f7?text=PlaydeckUz'"
+                                class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                            />
+                            <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                                ${discountBadge}
+                                <span class="px-2 py-0.5 rounded-lg bg-black/70 backdrop-blur border border-white/10 text-amber-300 text-[11px] font-extrabold flex items-center gap-1">
+                                    <i class="fa-solid fa-star text-amber-400 text-[10px]"></i>
+                                    <span>${game.rating}</span>
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                onclick="toggleWishlistGame('${game.id}')"
+                                aria-label="Wishlist"
+                                class="absolute top-3 right-3 w-8 h-8 rounded-xl bg-black/65 hover:bg-black/85 border border-white/10 flex items-center justify-center transition-colors"
+                            >
+                                <i class="${wished ? 'fa-solid fa-heart text-rose-400' : 'fa-regular fa-heart text-white'} text-xs"></i>
+                            </button>
+                        </div>
+
+                        <div class="p-4 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-400">${genreName}</span>
+                            </div>
+                            <h3 class="text-sm sm:text-base font-black text-white leading-snug line-clamp-1">${title}</h3>
+                            <p class="text-xs text-purple-200/70 line-clamp-2 leading-relaxed">${desc}</p>
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                ${(game.tags || [])
+                                    .slice(0, 3)
+                                    .map((tag) => `<span class="px-2 py-0.5 rounded-md bg-brand-surface border border-brand-border/80 text-[10px] font-bold text-purple-200/85">${tag}</span>`)
+                                    .join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-4 pb-4 pt-3 border-t border-brand-border/70 flex items-center justify-between gap-2">
+                        <div>
+                            ${oldPriceHtml}
+                            <div class="text-sm font-black text-white">${formatUZS(game.priceUzs)}</div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onclick="openGameDetailsModal('${game.id}')"
+                                class="px-3 py-2 rounded-xl bg-brand-surface hover:bg-purple-900/35 border border-brand-border text-purple-100 text-xs font-extrabold transition-colors"
+                            >
+                                ${t('detailsBtn')}
+                            </button>
+                            ${cartActionHtml}
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderHeroBanner() {
+            const box = document.getElementById('heroBannerBox');
+            if (!box) return;
+            const heroGame = GAMES.find((g) => g.featured) || GAMES[0];
+            const title = heroGame.title[appState.lang] || heroGame.title.uz;
+            const desc = heroGame.description[appState.lang] || heroGame.description.uz;
+            const genreName = (GENRE_LABELS[heroGame.genre] && GENRE_LABELS[heroGame.genre][appState.lang]) || heroGame.genre;
+            const owned = appState.library.includes(heroGame.id);
+            const inCart = appState.cart.includes(heroGame.id);
+
+            let heroCartBtn = '';
+            if (!appState.isGuest) {
+                if (owned) {
+                    heroCartBtn = `
+                        <span class="px-4 py-2.5 rounded-xl bg-emerald-600/25 border border-emerald-500/40 text-emerald-200 text-xs sm:text-sm font-extrabold flex items-center gap-2">
+                            <i class="fa-solid fa-check"></i>
+                            <span>${t('inLibrary')}</span>
+                        </span>
+                    `;
+                } else if (inCart) {
+                    heroCartBtn = `
+                        <button
+                            type="button"
+                            onclick="openCartModal()"
+                            class="px-4 py-2.5 rounded-xl bg-purple-700/45 border border-purple-400/50 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2"
+                        >
+                            <i class="fa-solid fa-cart-check"></i>
+                            <span>${t('inCart')}</span>
+                        </button>
+                    `;
+                } else {
+                    heroCartBtn = `
+                        <button
+                            type="button"
+                            onclick="addGameToCart('${heroGame.id}')"
+                            class="px-5 py-2.5 rounded-xl btn-primary-gradient text-white text-xs sm:text-sm font-extrabold flex items-center gap-2"
+                        >
+                            <i class="fa-solid fa-cart-plus"></i>
+                            <span>${t('addToCart')}</span>
+                        </button>
+                    `;
+                }
+            }
+
+            box.innerHTML = `
+                <div class="relative min-h-[260px] sm:min-h-[300px] flex items-end">
+                    <img
+                        src="${heroGame.image}"
+                        alt="${title}"
+                        onerror="this.src='https://placehold.co/960x440/160d29/a855f7?text=PlaydeckUz'"
+                        class="absolute inset-0 w-full h-full object-cover opacity-55"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#090512] via-[#090512]/65 to-transparent"></div>
+                    <div class="relative z-10 p-5 sm:p-7 w-full space-y-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[11px] font-black tracking-wide">
+                                ${t('featuredBadge')}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-brand-card/90 border border-brand-border text-purple-200 text-xs font-bold">
+                                ${genreName}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-brand-card/90 border border-brand-border text-amber-300 text-xs font-extrabold flex items-center gap-1">
+                                <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                                <span>${heroGame.rating}</span>
+                            </span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white">${title}</h2>
+                        <p class="text-xs sm:text-sm text-purple-100/85 max-w-2xl leading-relaxed">${desc}</p>
+                        <div class="pt-2 flex flex-wrap items-center gap-3">
+                            <div class="text-base sm:text-lg font-black text-white mr-2">
+                                ${formatUZS(heroGame.priceUzs)}
+                            </div>
+                            ${heroCartBtn}
+                            <button
+                                type="button"
+                                onclick="openGameDetailsModal('${heroGame.id}')"
+                                class="px-4 py-2.5 rounded-xl bg-brand-card/90 hover:bg-purple-900/40 border border-brand-border text-white text-xs sm:text-sm font-extrabold transition-colors"
+                            >
+                                ${t('detailsBtn')}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGenreButtons() {
+            const container = document.getElementById('genreButtonsList');
+            if (!container) return;
+            container.innerHTML = GENRE_LIST.map((genre) => {
+                const active = appState.genre === genre;
+                const label = (GENRE_LABELS[genre] && GENRE_LABELS[genre][appState.lang]) || genre;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectGenreFilter('${genre}')"
+                        class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                            active
+                                ? 'bg-purple-600 text-white shadow-md shadow-purple-950/60'
+                                : 'text-purple-200/80 hover:bg-brand-surface hover:text-white'
+                        }"
+                    >
+                        <span>${label}</span>
+                        ${active ? '<i class="fa-solid fa-check text-[11px]"></i>' : ''}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderCatalog() {
+            const heading = document.getElementById('catalogTitle');
+            const countEl = document.getElementById('catalogResultsCount');
+            const sortLbl = document.getElementById('sortByLabel');
+            const optPop = document.getElementById('sortOptPopular');
+            const optAsc = document.getElementById('sortOptPriceAsc');
+            const optDesc = document.getElementById('sortOptPriceDesc');
+            const optRat = document.getElementById('sortOptRating');
+            const grid = document.getElementById('storeGamesGrid');
+
+            if (heading) heading.textContent = t('catalogHeading');
+            if (sortLbl) sortLbl.textContent = t('sortLabel');
+            if (optPop) optPop.textContent = t('sortPopular');
+            if (optAsc) optAsc.textContent = t('sortPriceAsc');
+            if (optDesc) optDesc.textContent = t('sortPriceDesc');
+            if (optRat) optRat.textContent = t('sortRating');
+
+            const filtered = getFilteredSortedGames();
+            if (countEl) countEl.textContent = `${t('foundGamesPrefix')} ${filtered.length}`;
+            if (grid) {
+                grid.innerHTML = filtered.map((game) => createGameCardHtml(game)).join('');
+            }
+        }
+
+        function renderSidebar() {
+            const pHead = document.getElementById('sidebarPlatformHeading');
+            const nStore = document.getElementById('navTextStore');
+            const nLib = document.getElementById('navTextLibrary');
+            const nTopup = document.getElementById('navTextTopupHub');
+            const nWish = document.getElementById('navTextWishlist');
+            const nSett = document.getElementById('navTextSettings');
+
+            if (pHead) pHead.textContent = t('platformHeading');
+            if (nStore) nStore.textContent = t('navStore');
+            if (nLib) nLib.textContent = t('navLibrary');
+            if (nTopup) nTopup.textContent = t('navTopupHub');
+            if (nWish) nWish.textContent = t('navWishlist');
+            if (nSett) nSett.textContent = t('navSettings');
+
+            const libBadge = document.getElementById('sidebarLibraryBadge');
+            const wishBadge = document.getElementById('sidebarWishlistBadge');
+            if (libBadge) libBadge.textContent = String(appState.library.length);
+            if (wishBadge) wishBadge.textContent = String(appState.wishlist.length);
+
+            const navItems = [
+                { id: 'navBtnStore', key: 'store' },
+                { id: 'navBtnLibrary', key: 'library' },
+                { id: 'navBtnTopupHub', key: 'topup_hub' },
+                { id: 'navBtnWishlist', key: 'wishlist' },
+                { id: 'navBtnSettings', key: 'settings' }
+            ];
+            navItems.forEach((item) => {
+                const el = document.getElementById(item.id);
+                if (!el) return;
+                if (appState.section === item.key) {
+                    el.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-extrabold btn-primary-gradient text-white transition-all';
+                } else {
+                    el.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold text-purple-200/80 hover:bg-brand-surface hover:text-white transition-all';
+                }
+            });
+
+            const fTitle = document.getElementById('filtersPanelTitle');
+            const rBtn = document.getElementById('resetAllFiltersBtn');
+            const gLbl = document.getElementById('genreGroupLabel');
+            const pLbl = document.getElementById('maxPriceLabel');
+            const dLbl = document.getElementById('discountFilterLabel');
+            const slider = document.getElementById('maxPriceSlider');
+            const pDisp = document.getElementById('maxPriceDisplay');
+            const discChk = document.getElementById('discountOnlyInput');
+
+            if (fTitle) fTitle.innerHTML = `<i class="fa-solid fa-filter text-purple-400"></i><span>${t('filtersTitle')}</span>`;
+            if (rBtn) rBtn.textContent = t('resetBtn');
+            if (gLbl) gLbl.textContent = t('genresLabel');
+            if (pLbl) pLbl.textContent = t('maxPriceLabel');
+            if (dLbl) dLbl.textContent = t('discountsOnly');
+            if (slider) slider.value = String(appState.maxPrice);
+            if (pDisp) pDisp.textContent = `${Math.round(appState.maxPrice).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} UZS`;
+            if (discChk) discChk.checked = Boolean(appState.discountsOnly);
+        }
+
+        function renderSections() {
+            const storeSec = document.getElementById('sectionStore');
+            const secBox = document.getElementById('sectionSecondary');
+            const isStore = appState.section === 'store';
+
+            if (storeSec) storeSec.classList.toggle('hidden', !isStore);
+            if (secBox) secBox.classList.toggle('hidden', isStore);
+
+            const promoTitle = document.getElementById('promoStripTitle');
+            const promoDesc = document.getElementById('promoStripDesc');
+            const promoBtn = document.getElementById('promoActionBtn');
+            if (promoTitle) promoTitle.textContent = t('promoTitle');
+            if (promoDesc) promoDesc.textContent = t('promoDesc');
+            if (promoBtn) promoBtn.textContent = t('promoBtn');
+
+            if (!isStore) {
+                renderSecondarySection();
+            }
+        }
+
+        function renderSecondarySection() {
+            const heading = document.getElementById('secondaryHeading');
+            const subheading = document.getElementById('secondarySubheading');
+            const backLbl = document.getElementById('backToStoreLabel');
+            const box = document.getElementById('secondaryContentBox');
+            if (backLbl) backLbl.textContent = t('backToStore');
+            if (!box) return;
+
+            if (appState.section === 'library') {
+                if (heading) heading.textContent = t('navLibrary');
+                if (subheading) subheading.textContent = `${appState.library.length}`;
+                const ownedGames = GAMES.filter((g) => appState.library.includes(g.id));
+                if (ownedGames.length === 0) {
+                    box.innerHTML = `<div class="rounded-2xl bg-brand-card border border-brand-border p-8 text-center text-sm text-purple-300/75">${t('libraryEmpty')}</div>`;
+                } else {
+                    box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">${ownedGames.map((g) => createGameCardHtml(g)).join('')}</div>`;
+                }
+            } else if (appState.section === 'wishlist') {
+                if (heading) heading.textContent = t('navWishlist');
+                if (subheading) subheading.textContent = `${appState.wishlist.length}`;
+                const wishedGames = GAMES.filter((g) => appState.wishlist.includes(g.id));
+                if (wishedGames.length === 0) {
+                    box.innerHTML = `<div class="rounded-2xl bg-brand-card border border-brand-border p-8 text-center text-sm text-purple-300/75">${t('wishlistEmpty')}</div>`;
+                } else {
+                    box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">${wishedGames.map((g) => createGameCardHtml(g)).join('')}</div>`;
+                }
+            } else if (appState.section === 'topup_hub') {
+                if (heading) heading.textContent = t('navTopupHub');
+                if (subheading) subheading.textContent = t('topupHubSubtitle');
+                box.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="rounded-2xl bg-brand-card border border-brand-border p-5 space-y-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-300">
+                                    <i class="fa-brands fa-steam text-lg"></i>
+                                </div>
+                                <div>
+                                    <div class="text-base font-black text-white">Steam Wallet</div>
+                                    <div class="text-xs text-purple-300/75">24/7 • UZS / USD</div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-purple-200/80 leading-relaxed">${t('topupHubNote')}</p>
+                            <button
+                                type="button"
+                                onclick="${appState.isGuest ? "openAuthModal('signin')" : 'openWalletModal()'}"
+                                class="px-4 py-2.5 rounded-xl btn-primary-gradient text-white text-xs font-extrabold"
+                            >
+                                ${t('promoBtn')}
+                            </button>
+                        </div>
+
+                        <div class="rounded-2xl bg-brand-card border border-brand-border p-5 space-y-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-purple-300">
+                                    <i class="fa-solid fa-crosshairs text-lg"></i>
+                                </div>
+                                <div>
+                                    <div class="text-base font-black text-white">PUBG Mobile UC</div>
+                                    <div class="text-xs text-purple-300/75">24/7 • Player ID</div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-purple-200/80 leading-relaxed">${t('topupHubNote')}</p>
+                            <button
+                                type="button"
+                                onclick="${appState.isGuest ? "openAuthModal('signin')" : 'openWalletModal()'}"
+                                class="px-4 py-2.5 rounded-xl btn-primary-gradient text-white text-xs font-extrabold"
+                            >
+                                ${t('promoBtn')}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (appState.section === 'settings') {
+                if (heading) heading.textContent = t('navSettings');
+                if (subheading) subheading.textContent = t('settingsSubtitle');
+                box.innerHTML = `
+                    <div class="rounded-2xl bg-brand-card border border-brand-border p-5 space-y-4 max-w-xl">
+                        <div class="text-sm font-extrabold text-white">${t('langModalTitle')}</div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button type="button" onclick="applyLanguage('uz')" class="py-2.5 rounded-xl border text-xs font-extrabold ${appState.lang === 'uz' ? 'border-purple-500 bg-purple-600/25 text-white' : 'border-brand-border bg-brand-surface text-purple-200'}">O'zbekcha</button>
+                            <button type="button" onclick="applyLanguage('ru')" class="py-2.5 rounded-xl border text-xs font-extrabold ${appState.lang === 'ru' ? 'border-purple-500 bg-purple-600/25 text-white' : 'border-brand-border bg-brand-surface text-purple-200'}">Русский</button>
+                            <button type="button" onclick="applyLanguage('en')" class="py-2.5 rounded-xl border text-xs font-extrabold ${appState.lang === 'en' ? 'border-purple-500 bg-purple-600/25 text-white' : 'border-brand-border bg-brand-surface text-purple-200'}">English</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderAll() {
+            renderTopBar();
+            renderSidebar();
+            renderGenreButtons();
+            renderHeroBanner();
+            renderCatalog();
+            renderSections();
+            if (appState.activeDetailGameId) {
+                const detailModal = document.getElementById('gameDetailsModal');
+                if (detailModal && !detailModal.classList.contains('hidden')) {
+                    openGameDetailsModal(appState.activeDetailGameId);
+                }
+            }
+        }
+
+        // Global listeners for outside clicks & Escape key
+        document.addEventListener('click', (event) => {
+            const dd = document.getElementById('accountDropdown');
+            const accBtn = document.getElementById('topAccountBtn');
+            if (!dd || dd.classList.contains('hidden')) return;
+            const clickedInsideDropdown = dd.contains(event.target);
+            const clickedAccBtn = accBtn && accBtn.contains(event.target);
+            if (!clickedInsideDropdown && !clickedAccBtn) {
+                closeAccountDropdown();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeAccountDropdown();
+                closeGameDetailsModal();
+                closeAuthModal();
+                closeLanguageModal();
+                closeCartModal();
+                closeWalletModal();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            document.documentElement.lang = appState.lang;
+            renderAll();
+        });
+    </script>
+</body>
+</html>
